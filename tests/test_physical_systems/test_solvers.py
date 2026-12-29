@@ -246,6 +246,23 @@ class TestEulerSolver:
         # verify the expected results
         assert all(state == self._state), "unexpected state after integration"
 
+    def test_substep_times(self):
+        """Forward Euler evaluates a time-dependent derivative at each left endpoint."""
+        times = []
+
+        def derivative(t, state):
+            times.append(t)
+            return np.array([t])
+
+        solver = EulerSolver(nsteps=4)
+        solver.set_system_equation(derivative)
+        solver.set_initial_value(np.zeros(1), t=1.0)
+        solver.set_f_params()
+        state = solver.integrate(2.0)
+
+        assert times == [1.0, 1.25, 1.5, 1.75]
+        np.testing.assert_allclose(state, [1.375])
+
     @pytest.mark.parametrize(
         "nsteps, expected_state",
         [(1, np.array([1.006, 6.0258])), (3, np.array([1.00596811, 6.025793824]))],
